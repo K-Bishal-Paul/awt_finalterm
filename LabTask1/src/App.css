@@ -1,0 +1,333 @@
+/* ==================================================================
+   Student Dashboard — component styles (Lab Task 01)
+   All values reference the design tokens declared in index.css.
+   ================================================================== */
+
+.app {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+/* ------------------------------ Header ----------------------------- */
+.dashboard-header {
+  position: relative;
+  overflow: hidden;
+  padding: var(--space-xl) var(--space-lg) var(--space-2xl);
+  color: #ffffff;
+  background:
+    radial-gradient(circle at 15% 10%, rgba(255, 255, 255, 0.18), transparent 42%),
+    radial-gradient(circle at 85% 0%, rgba(167, 139, 250, 0.55), transparent 50%),
+    linear-gradient(135deg, #312e81 0%, #4338ca 48%, #6d28d9 100%);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+.header-inner {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-xl);
+  width: min(1180px, 100%);
+  margin: 0 auto;
+}
+
+.header-brand h1 {
+  font-size: clamp(2rem, 4vw, var(--font-2xl));
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+.header-side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--space-lg);
+}
+
+.header-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-md);
+}
+
+/* StatBadge variant when placed on the dark header */
+.header .stat-badge {
+  min-width: 128px;
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.24);
+  backdrop-filter: blur(6px);
+}
+
+.header .stat-label {
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.header .stat-value {
+  color: #ffffff;
+}
+
+.header-nav ul {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-xs);
+}
+
+.header-nav a {
+  display: inline-block;
+  padding: 8px 16px;
+  font-size: var(--font-sm);
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.85);
+  border: 1px solid transparent;
+  border-radius: var(--radius-pill);
+  transition: background var(--transition), border-color var(--transition),
+    color var(--transition);
+}
+
+.header-nav a:hover,
+.header-nav a:focus-visible {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.32);
+  outline: none;
+}
+
+/* ---------------------------- Main layout -------------------------- */
+.dashboard {
+  flex: 1;
+  width: min(1180px, 100%);
+  margin: 0 auto;
+  padding: var(--space-2xl) var(--space-lg);
+}
+
+.dashboard-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-md);
+  margin-bottom: var(--space-lg);
+}
+
+.dashboard-heading h2 {
+  font-size: var(--font-xl);
+  letter-spacing: -0.01em;
+}
+
+.dashboard-subtitle {
+  max-width: 62ch;
+  margin-top: var(--space-xs);
+  font-size: var(--font-sm);
+  color: var(--color-muted);
+}
+
+.result-count {
+  padding: 6px 14px;
+  font-size: var(--font-xs);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-primary-dark);
+  background: var(--color-primary-soft);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-pill);
+  white-space: nowrap;
+}
+
+.student-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  gap: var(--space-lg);
+}
+
+/* ---------------------------- StudentCard -------------------------- */
+.student-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  padding: var(--space-lg);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  transition: transform var(--transition), box-shadow var(--transition),
+    border-color var(--transition);
+}
+
+.student-card::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 4px;
+  background: linear-gradient(90deg, var(--color-primary), var(--color-accent));
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  opacity: 0;
+  transition: opacity var(--transition);
+}
+
+.student-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--color-border-strong);
+  box-shadow: var(--shadow-lg);
+}
+
+.student-card:hover::before {
+  opacity: 1;
+}
+
+.card-top {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+}
+
+.avatar {
+  flex-shrink: 0;
+  width: 58px;
+  height: 58px;
+  border: 3px solid var(--color-primary-soft);
+  border-radius: 50%;
+  background: var(--color-surface-alt);
+  object-fit: cover;
+}
+
+.identity {
+  min-width: 0;
+}
+
+.identity h3 {
+  font-size: var(--font-lg);
+  line-height: 1.25;
+}
+
+.major {
+  margin-top: 2px;
+  font-size: var(--font-sm);
+  font-weight: 600;
+  color: var(--color-primary-dark);
+}
+
+.student-id {
+  display: inline-block;
+  margin-top: 4px;
+  font-size: var(--font-xs);
+  letter-spacing: 0.06em;
+  color: var(--color-muted);
+}
+
+.card-metrics {
+  display: flex;
+  gap: var(--space-sm);
+}
+
+.card-metrics .stat-badge {
+  background: var(--color-primary-soft);
+  border-color: #dfe4ff;
+}
+
+.card-metrics .stat-value {
+  color: var(--color-primary-dark);
+}
+
+/* ----------------------------- StatBadge --------------------------- */
+.stat-badge {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--space-sm) var(--space-md);
+  background: var(--color-surface-alt);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.stat-label {
+  font-size: var(--font-xs);
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+
+.stat-value {
+  font-size: var(--font-lg);
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--color-text);
+}
+
+/* ---------------------------- Courses ------------------------------ */
+.card-courses {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  margin-top: auto;
+  padding-top: var(--space-md);
+  border-top: 1px dashed var(--color-border);
+}
+
+.courses-label {
+  font-size: var(--font-xs);
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+
+.course-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+}
+
+/* ----------------------------- CourseTag --------------------------- */
+.course-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  font-size: var(--font-xs);
+  font-weight: 600;
+  color: var(--tag-color);
+  background: color-mix(in srgb, var(--tag-color) 12%, #ffffff);
+  border: 1px solid color-mix(in srgb, var(--tag-color) 30%, #ffffff);
+  border-radius: var(--radius-pill);
+}
+
+.course-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--tag-color);
+}
+
+/* ------------------------------ Footer ----------------------------- */
+.app-footer {
+  padding: var(--space-lg);
+  font-size: var(--font-xs);
+  text-align: center;
+  color: var(--color-muted);
+  background: var(--color-surface);
+  border-top: 1px solid var(--color-border);
+}
+
+/* --------------------------- Responsive ---------------------------- */
+@media (max-width: 760px) {
+  .dashboard-header {
+    padding: var(--space-xl) var(--space-md) var(--space-2xl);
+  }
+
+  .header-side,
+  .header-nav ul {
+    align-items: flex-start;
+    justify-content: flex-start;
+  }
+
+  .dashboard {
+    padding: var(--space-xl) var(--space-md);
+  }
+}
