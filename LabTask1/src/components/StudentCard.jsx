@@ -5,17 +5,42 @@ import StatBadge from './StatBadge';
 /**
  * StudentCard
  * Presents one student: avatar, identity, GPA and enrolled courses.
+ * The favorite state lives in App (lifted) so it survives sorting and filtering
+ * and can drive the favorites counter in the header.
  */
-const StudentCard = ({ name, id, avatar, gpa, major, courses }) => {
+const StudentCard = ({
+  name,
+  id,
+  avatar,
+  gpa,
+  major,
+  courses,
+  isFavorite,
+  onToggleFavorite,
+}) => {
   return (
     <article className="student-card">
       <div className="card-top">
         <img className="avatar" src={avatar} alt={`${name}'s avatar`} />
+
         <div className="identity">
           <h3>{name}</h3>
           <p className="major">{major}</p>
           <span className="student-id">ID: {id}</span>
         </div>
+
+        <button
+          type="button"
+          className={`favorite-btn${isFavorite ? ' is-favorite' : ''}`}
+          onClick={() => onToggleFavorite(id)}
+          aria-pressed={isFavorite}
+          aria-label={
+            isFavorite ? `Remove ${name} from favorites` : `Add ${name} to favorites`
+          }
+          title={isFavorite ? 'Remove from favorites' : 'Add to favorites'}
+        >
+          <span aria-hidden="true">{isFavorite ? '★' : '☆'}</span>
+        </button>
       </div>
 
       <div className="card-metrics">
@@ -50,6 +75,8 @@ StudentCard.propTypes = {
       color: PropTypes.string.isRequired,
     })
   ).isRequired,
+  isFavorite: PropTypes.bool.isRequired,
+  onToggleFavorite: PropTypes.func.isRequired,
 };
 
 export default StudentCard;
