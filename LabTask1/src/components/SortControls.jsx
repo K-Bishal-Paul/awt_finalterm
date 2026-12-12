@@ -1,4 +1,5 @@
 import PropTypes from 'prop-types';
+import { useStudents } from '../context/StudentContext';
 
 const SORT_OPTIONS = [
   { value: 'default', label: 'Default' },
@@ -8,21 +9,23 @@ const SORT_OPTIONS = [
 
 /**
  * SortControls
- * A reusable group of buttons for choosing the order of the student list.
+ * Reads and writes the sort preference through StudentContext.
  */
-const SortControls = ({ sortBy, onChange, disabled = false }) => {
+const SortControls = ({ label = 'Sort' }) => {
+  const { sortBy, setSortBy, isLoading } = useStudents();
+
   return (
     <div className="sort-controls" role="group" aria-label="Sort students">
-      <span className="sort-label">Sort</span>
+      <span className="sort-label">{label}</span>
 
       {SORT_OPTIONS.map((option) => (
         <button
           key={option.value}
           type="button"
           className={`sort-btn${sortBy === option.value ? ' is-active' : ''}`}
-          onClick={() => onChange(option.value)}
+          onClick={() => setSortBy(option.value)}
           aria-pressed={sortBy === option.value}
-          disabled={disabled}
+          disabled={isLoading}
         >
           {option.label}
         </button>
@@ -32,9 +35,7 @@ const SortControls = ({ sortBy, onChange, disabled = false }) => {
 };
 
 SortControls.propTypes = {
-  sortBy: PropTypes.oneOf(SORT_OPTIONS.map((option) => option.value)).isRequired,
-  onChange: PropTypes.func.isRequired,
-  disabled: PropTypes.bool,
+  label: PropTypes.string,
 };
 
 export default SortControls;

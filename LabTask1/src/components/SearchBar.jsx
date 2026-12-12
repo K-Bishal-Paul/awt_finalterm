@@ -1,15 +1,13 @@
 import PropTypes from 'prop-types';
+import { useStudents } from '../context/StudentContext';
 
 /**
  * SearchBar
- * Controlled search input used to filter the student list in real time.
+ * Reads and writes the search query through StudentContext (no prop drilling).
  */
-const SearchBar = ({
-  value,
-  onChange,
-  placeholder = 'Search by name or major…',
-  disabled = false,
-}) => {
+const SearchBar = ({ placeholder = 'Search by name or major…' }) => {
+  const { query, setQuery, isLoading } = useStudents();
+
   return (
     <div className="search-bar">
       <svg
@@ -28,19 +26,19 @@ const SearchBar = ({
       <input
         className="search-input"
         type="search"
-        value={value}
-        onChange={(event) => onChange(event.target.value)}
+        value={query}
+        onChange={(event) => setQuery(event.target.value)}
         placeholder={placeholder}
         aria-label="Search students by name or major"
-        disabled={disabled}
+        disabled={isLoading}
         autoComplete="off"
       />
 
-      {value.length > 0 && !disabled && (
+      {query.length > 0 && !isLoading && (
         <button
           type="button"
           className="search-clear"
-          onClick={() => onChange('')}
+          onClick={() => setQuery('')}
           aria-label="Clear search"
         >
           ✕
@@ -51,10 +49,7 @@ const SearchBar = ({
 };
 
 SearchBar.propTypes = {
-  value: PropTypes.string.isRequired,
-  onChange: PropTypes.func.isRequired,
   placeholder: PropTypes.string,
-  disabled: PropTypes.bool,
 };
 
 export default SearchBar;

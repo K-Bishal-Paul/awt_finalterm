@@ -1,10 +1,11 @@
-import { useEffect, useMemo, useState } from 'react';
+import AddStudentForm from './components/AddStudentForm';
 import DashboardHeader from './components/DashboardHeader';
 import LoadingSpinner from './components/LoadingSpinner';
+import Notification from './components/Notification';
 import SearchBar from './components/SearchBar';
 import SortControls from './components/SortControls';
 import StudentCard from './components/StudentCard';
-import { students as studentData } from './data/students';
+import { useStudents } from './context/StudentContext';
 import './App.css';
 
 const NAV_ITEMS = [
@@ -16,69 +17,16 @@ const NAV_ITEMS = [
 
 const HEADER_TITLE = 'Student Dashboard';
 
-const sortStudents = (list, sortBy) => {
-  const sorted = [...list];
-
-  if (sortBy === 'name') {
-    sorted.sort((a, b) => a.name.localeCompare(b.name));
-  } else if (sortBy === 'gpa') {
-    sorted.sort((a, b) => b.gpa - a.gpa);
-  }
-
-  return sorted;
-};
-
 function App() {
-  const [students, setStudents] = useState([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [query, setQuery] = useState('');
-  const [sortBy, setSortBy] = useState('default');
-  const [favorites, setFavorites] = useState([]);
-
-  // Simulated API fetch: the roster arrives 1.5s after mount.
-  // The cleanup cancels the timer if the component unmounts first.
-  useEffect(() => {
-    const timerId = setTimeout(() => {
-      setStudents(studentData);
-      setIsLoading(false);
-    }, 1500);
-
-    return () => clearTimeout(timerId);
-  }, []);
-
-  // Derived state: filter by name/major, then apply the chosen order.
-  const visibleStudents = useMemo(() => {
-    const search = query.trim().toLowerCase();
-    const filtered = search
-      ? students.filter(
-          (student) =>
-            student.name.toLowerCase().includes(search) ||
-            student.major.toLowerCase().includes(search)
-        )
-      : students;
-
-    return sortStudents(filtered, sortBy);
-  }, [students, query, sortBy]);
-
-  // Keep the browser tab title in sync with what is currently displayed.
-  useEffect(() => {
-    document.title = isLoading
-      ? 'Dashboard — Loading…'
-      : `Dashboard — ${visibleStudents.length} Students`;
-  }, [isLoading, visibleStudents.length]);
-
-  const toggleFavorite = (id) => {
-    setFavorites((previous) =>
-      previous.includes(id)
-        ? previous.filter((favoriteId) => favoriteId !== id)
-        : [...previous, id]
-    );
-  };
-
-  const averageGpa =
-    students.length > 0
-      ? (students.reduce((sum, student) => sum + student.gpa, 0) / students.length).toFixed(2)
-      : '—';
+  const {
+    students,
+    visibleStudents,
+    isLoading,
+    query,
+    setQuery,
+    favorites,
+    averageGpa,
+  } = useStudents();
 
   const headerStats = [
     { label: 'Students', value: isLoading ? '—' : students.length },
@@ -99,8 +47,8 @@ function App() {
           <div>
             <h2>Enrolled Students</h2>
             <p className="dashboard-subtitle">
-              Browse every profile in the current intake. Each card is rendered from
-              reusable components and receives its data through props.
+              Browse every profile in the current intake. Search, sort, favorite or
+              remove students, and register new ones without reloading the page.
             </p>
           </div>
           <span className="result-count" aria-live="polite">
@@ -111,58 +59,69 @@ function App() {
         </div>
 
         <div className="toolbar">
-          <SearchBar
-            value={query}
-            onChange={setQuery}
-            placeholder="Search by name or major…"
-            disabled={isLoading}
-          />
-          <SortControls
-            sortBy={sortBy}
-            onChange={setSortBy}
-            disabled={isLoading}
-          />
+          <SearchBar />
+          <SortControls />
         </div>
 
-        {isLoading && <LoadingSpinner label="Loading students…" />}
+        <div className="dashboard-layout">
+          <div className="students-column">
+            {isLoading && <LoadingSpinner label="Loading students…" />}
 
-        {!isLoading && visibleStudents.length === 0 && (
-          <div className="empty-state">
-            <span className="empty-icon" aria-hidden="true">
-              🔍
-            </span>
-            <h3>No students found</h3>
-            <p>
-              Nothing matches <strong>“{query}”</strong>. Try a different name or
-              major.
-            </p>
-            <button
-              type="button"
-              className="ghost-btn"
-              onClick={() => setQuery('')}
-            >
-              Clear search
-            </button>
+            {!isLoading && visibleStudents.length === 0 && (
+              <div className="empty-state">
+                <span className="empty-icon" aria-hidden="true">
+                  {query ? '🔍' : '🎓'}
+                </span>
+                <h3>{query ? 'No students found' : 'No students yet'}</h3>
+
+                {query ? (
+                  <p>
+                    Nothing matches <strong>“{query}”</strong>. Try a different
+                    name or major.
+                  </p>
+                ) : (
+                  <p>
+                    The roster is empty. Add the first student with the form on the
+                    right.
+                  </p>
+                )}
+
+                {query && (
+                  <button
+                    type="button"
+                    className="ghost-btn"
+                    onClick={() => setQuery('')}
+                  >
+                    Clear search
+                  </button>
+                )}
+              </div>
+            )}
+
+            {!isLoading && visibleStudents.length > 0 && (
+              <section
+                className="student-grid"
+                id="students"
+                aria-label="Student list"
+              >
+                {visibleStudents.map((student) => (
+                  <StudentCard key={student.id} {...student} />
+                ))}
+              </section>
+            )}
           </div>
-        )}
 
-        {!isLoading && visibleStudents.length > 0 && (
-          <section className="student-grid" id="students" aria-label="Student list">
-            {visibleStudents.map((student) => (
-              <StudentCard
-                key={student.id}
-                {...student}
-                isFavorite={favorites.includes(student.id)}
-                onToggleFavorite={toggleFavorite}
-              />
-            ))}
-          </section>
-        )}
+          <aside className="form-column" aria-label="Add a student">
+            <AddStudentForm />
+          </aside>
+        </div>
       </main>
 
       <footer className="app-footer">
-        Student Dashboard · React Lab Task 02 · State, Effects &amp; Interactivity
+        Student Dashboard · React Lab Task 03 · Context, Forms &amp; Persistence
       </footer>
+
+      <Notification />
     </div>
   );
 }
